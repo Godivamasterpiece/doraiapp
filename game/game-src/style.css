@@ -1,0 +1,50 @@
+.bar,main{max-width:1450px;padding-inline:clamp(14px,3vw,46px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,394px);gap:26px;align-items:start;margin-top:24px}
+.play{min-width:0}nav{margin:0 0 16px;gap:10px}nav button{background:var(--panel)}
+#rail{display:flex;flex-direction:column;position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:15px;overflow:hidden;height:calc(100dvh - 120px);min-height:360px}
+.railhead{padding:19px 17px 15px;background:var(--panel)}
+.railhead h2{font-size:19px;letter-spacing:-.4px}
+#total{margin-left:auto;font:600 14px var(--mono);color:var(--mint)}
+.meter{margin:11px 0 16px}.meter div{transition:width .2s}
+#search,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;font:13px system-ui;text-align:left;padding:9px 10px;min-width:0}
+#search{width:100%;height:38px;max-width:none;margin-bottom:10px}
+#search::placeholder{font:13px system-ui;color:var(--dim)}
+select{width:50%;cursor:pointer}
+#list{overflow:auto;flex:1;scrollbar-color:#465366 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+#list .group{border-radius:0;padding:11px 15px;background:var(--raised);width:100%;font-size:13px;color:var(--text);justify-content:flex-start;position:sticky;top:0;text-align:left;white-space:normal;z-index:1}
+.group small{margin-left:auto;font:12px var(--mono)}.group svg{width:15px}.group[aria-expanded=true] svg{transform:rotate(-90deg)}
+.task{display:flex;align-items:center;padding-left:15px;border-bottom:1px solid var(--line)}
+.task.current button:hover{background:transparent}.task:hover{background:var(--soft)}.task.current{background:var(--tint);box-shadow:inset 3px 0 var(--mint)}
+.task input{box-shadow:none;width:16px;height:16px;min-width:16px;accent-color:var(--mint);cursor:pointer;margin:0}
+.task input:focus-visible{outline:1px solid var(--mint)}
+.task button{padding:11px;flex:1;white-space:normal;text-align:left;justify-content:space-between;font-size:13px;line-height:1.4;color:var(--text);font-weight:500}
+.task button span{flex:1}.task b{color:var(--dim);font:11px var(--mono);padding-right:7px}.task small{font:11px var(--mono)}
+.task.current button,.Easy{color:var(--mint)}.Medium{color:var(--amber)}.hard{background:#40252d}.Hard,.hard{color:var(--red)}.task i{font:600 11px var(--mono);padding:2px 3px}
+.locate{border-top:1px solid var(--line);font-size:13px;color:var(--dim);border-radius:0}
+#shade,#openList,#closeList{display:none}
+.problem{padding:17px 25px;border-block:1px solid var(--line);font-size:14px;color:var(--text)}
+.problem h3{color:var(--ink)}.problem svg{color:var(--mint)}.problem .row{justify-content:space-between}
+.problem p{margin:6px 0}.problem .source{margin:0}
+.problem .example{display:flex;flex-wrap:wrap;gap:4px 24px;margin:9px 0;padding:8px 12px;line-height:1.55}
+.example div{max-width:100%;overflow-wrap:anywhere}.problem details{color:var(--dim);font-size:13px;margin:4px 0}
+.problem pre{overflow:auto}.hero h1{max-width:100%}.hero{padding:20px 25px}
+.code{max-height:53vh;min-height:160px;scrollbar-color:#465366 transparent;line-height:33px}
+.tip{padding:12px 23px;background:var(--warm);margin:0}
+#storage{text-align:center;color:var(--amber)}#result details div{overflow-wrap:anywhere}
+@media(max-width:1050px){
+main{display:block;margin-top:14px}
+#openList{display:flex;float:right;height:47px;margin-left:8px}#closeList{display:flex}
+#rail{display:none;position:fixed;right:0;top:0;z-index:10;width:min(92vw,390px);height:100dvh;min-height:0;border-radius:0}
+.listing #rail{display:flex}.listing #shade{display:block;position:fixed;inset:0;background:#06090dbb;z-index:9}
+body.listing{overflow:hidden}
+}
+@media(max-width:600px){
+#openList{float:none;margin:0 0 9px auto;height:34px;font-size:12px}
+nav button{font-size:13px;padding:10px 6px}nav{margin-bottom:10px}
+.problem{padding:12px 14px}.problem .example{font-size:12px}.hero{padding:15px}.hero h1{font-size:23px}
+.code{font-size:13px;line-height:34px}
+}
+#track{width:100%;margin-bottom:12px;color:var(--ink);font-size:14px;font-weight:600;padding:10px 14px}
+@media(max-width:1050px){#track{width:calc(100% - 136px);height:47px}}
+@media(max-width:600px){#openList{float:right}#track{width:calc(100% - 116px);height:34px;padding:5px 8px;font-size:13px}}
+@media(max-width:600px){.slide{--dx:10px}}

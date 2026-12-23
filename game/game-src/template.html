@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraRush · Distributed systems &amp; ML infrastructure</title>
+<style>
+*{box-sizing:border-box} :root{
+ color-scheme:dark;
+ --ink:#edf2f7;--text:#ccd5df;--dim:#a0adbe;
+ --line:#303b48;--panel:#191f28;--soft:#10151c;
+ --mint:#5fe1c0;--tint:#163732;--focus:#368d7c;
+ --amber:#f2c479;--red:#ff929d;--raised:#232c38;--warm:#352b20;
+ --shadow:0 2px 5px #0002,0 8px 26px #0003;
+ --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.55 system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:10px 15px;font-weight:600;white-space:nowrap}
+button:hover:not(:disabled){background:#2a3542;color:var(--ink)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px solid var(--mint)}svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.bar,main{max-width:1072px;margin:auto;padding:0 24px}.bar,.row,.tools,.foot,nav,.stats{display:flex;align-items:center;gap:12px}
+.bar{height:74px;justify-content:space-between}.brand{font-size:24px;letter-spacing:-1.2px;font-weight:850;padding:0;gap:0}.brand svg{width:33px;height:33px;margin-right:9px}.mint,.brand span,.active{color:var(--mint)}
+.stats{font: bold 15px var(--mono);gap:22px}.stats span{display:flex;align-items:center;gap:7px}.gold{color:var(--amber)}.orange{color:#ffa479}.icon{padding:8px;color:var(--dim)}.stats button{border:1px solid var(--line)}
+nav{justify-content:space-between;margin:24px auto 19px;gap:4px;overflow:auto;scrollbar-width:none}nav button{color:var(--dim);font-size:14px;flex:auto;padding:12px 13px;border:1px solid var(--line)}nav .active{background:var(--tint);border-color:var(--focus)}
+#card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow);position:relative}
+.hero{background:var(--panel)}
+
+
+.label{font:bold 12px/1.5 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}.hero .label{color:var(--mint)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.5vw,32px);letter-spacing:-1.3px;line-height:1.18;margin:9px 0 12px}h2{font-size:22px}h3{font-size:16px}
+.tag{font-size:12px;display:inline-block;background:var(--raised);color:var(--text);border-radius:6px;padding:3px 10px;font-weight:600}.easy{background:var(--tint);color:var(--mint)}.medium{background:var(--warm);color:var(--amber)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;border-top:1px solid var(--line)}
+.editor{background:var(--panel);min-width:0;display:flex;flex-direction:column}.tools,.foot{justify-content:space-between;padding:13px 23px;flex-wrap:wrap}.tools{border-bottom:1px solid var(--line);font-size:13px;color:var(--text)}.tools .row{gap:8px}.time{font:600 14px var(--mono);color:var(--ink)}.time svg{color:var(--dim)}
+.code{background:#121821;font:15px/36px var(--mono);padding:18px 18px 22px 0;overflow:auto;tab-size:4;min-height:248px;flex:1}
+.line{white-space:pre;min-width:max-content;display:block;text-align:left;font-weight:400;padding:0;border-radius:0;width:100%}
+.num{display:inline-block;width:47px;text-align:right;margin-right:22px;color:#8999ad;font-size:13px;user-select:none}.kw{color:#c5a3ff}.fn{color:#7ac6ff}.lit{color:#ffb681}
+input{background:#152f30;border:1px dashed #479d8e;border-radius:6px;height:29px;text-align:center;color:#b0f5e1;min-width:65px;max-width:62vw;padding:2px 7px;outline:none;vertical-align:middle;font:inherit;line-height:1}
+input:focus{border-style:solid;border-color:var(--mint);box-shadow:0 0 0 3px #5fe1c025}input::placeholder{font-size:12px;color:#8dd5c4}input:disabled{opacity:1}
+aside{padding:22px 23px;border-left:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px}aside p{margin:8px 0 18px}aside h3{color:var(--ink);display:flex;gap:9px;align-items:center}aside h3 svg{color:var(--mint)}.example{font:13px/1.8 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;margin:9px 0 15px}.dim,small{color:var(--dim)}.tip{color:var(--amber);font-size:13px;margin-top:11px;white-space:pre-wrap}
+.foot{border-top:1px solid var(--line);padding:15px 21px;font-size:13px}.primary,.primary:hover:not(:disabled){background:var(--mint);color:#092c25;font-weight:750}.primary:hover:not(:disabled){background:#85efd4}.secondary,.chip{background:var(--soft);border:1px solid var(--line);font-size:14px}.secondary{padding:8px 12px}.chip{font-family:var(--mono);padding:7px 11px}.chosen{border-color:var(--mint);color:var(--mint)}.options{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.extra{padding:0 23px 20px}.extra:empty{display:none}
+#result{border-top:1px solid var(--line);padding:16px 23px;font-size:14px;overflow-wrap:anywhere}#result:empty{display:none}.fail{color:var(--red)}.pass{color:var(--mint)}details{margin-top:8px}summary{cursor:pointer}details div{font:13px/1.8 var(--mono)}
+.carousel{display:flex;align-items:center;justify-content:space-between;margin:16px 0 25px;color:var(--dim);font-size:14px}.dots{display:flex;align-items:center;gap:3px}.dots button{padding:10px 4px}.dots i{display:block;background:#394762;border-radius:8px;width:8px;height:8px}.dots .done i{background:#439e83}.dots .here i{width:26px;background:var(--mint)}
+.center{text-align:center;padding:36px 16px}.center p{margin:10px auto 20px;color:var(--dim);max-width:480px}.center .options{justify-content:center}.big{font-size:34px;font-weight:bold}.line.pick:hover{background:#34282b!important}.pick .num{color:var(--dim)}
+dialog{width:min(500px,93vw);background:var(--panel);color:var(--ink);padding:25px;border:1px solid var(--line);border-radius:18px}dialog::backdrop{background:#06090dbb;backdrop-filter:blur(5px)}dialog p{margin:12px 0;color:var(--text)}dialog .row{justify-content:space-between}.meter{height:6px;background:var(--line);border-radius:5px;margin-top:6px}.meter div{height:100%;background:var(--mint);border-radius:5px}.slide{animation:slide .24s ease-out}@keyframes slide{from{opacity:.45;transform:translateX(var(--dx,22px))}}.status{color:var(--dim);font-size:13px;text-align:center;margin:0 auto 24px}
+@media(max-width:810px){.grid{grid-template-columns:1fr}aside{grid-row:1;border:0;padding:14px 18px}aside p{margin:4px 0 8px}.example{margin:4px 0 8px;padding:6px 10px}.example br{display:none}.example .dim{margin-right:6px}aside .label,aside h3{display:none}.hero{padding:19px}.bar,main{padding:0 12px}.code{font-size:13px;line-height:34px;min-height:0}.num{width:25px;margin-right:11px}.foot,.tools{padding:12px}.stats{gap:9px;font-size:13px}.bar{height:59px}.brand{font-size:20px}.brand svg{width:26px;margin-right:4px}nav{margin:12px 0}.carousel button{font-size:13px;padding:8px}.dots button{padding:8px 3px}.hide{display:none}.foot .row{gap:6px}.tag{font-size:11px}.hero h1{max-width:74%}.row{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.source{display:inline-block;color:var(--mint);font-size:13px;margin:7px 0;text-underline-offset:3px}
+aside details{margin:10px 0 14px;color:var(--dim);font-size:13px}
+aside .goal{color:var(--amber);font-size:13px}
+aside .example{margin-bottom:8px}
+@media(min-width:811px){.grid{grid-template-columns:minmax(0,1fr) 350px}aside{padding:18px 21px}aside p{margin:5px 0 12px}}
+/*STYLE*/
+</style>
+<header><div class="bar"><button class="brand" id="home" aria-label="InfraRush overview"><svg viewBox="0 0 32 32" fill="var(--mint)"><path d="M14 1h15L18 13h10L6 32l6-14H3z"/></svg>Infra<span>Rush</span></button><div class="stats" id="stats"></div></div></header>
+<main><section class="play"><button id="openList" class="secondary" onclick="openRail()">☰ &nbsp; Checklist</button><select id="track" aria-label="Practice track"><option value="">All tracks</option><option>Distributed systems</option><option>ML infrastructure</option></select><nav id="modes" aria-label="Game modes"></nav><article id="card"></article><div class="carousel" id="pager"></div><div class="status" id="status"></div></section>
+<div id="shade" onclick="closeRail()"></div>
+<section id="rail" aria-label="Problem checklist">
+<div class="railhead">
+<div class="row"><h2>Checklist</h2><span id="total"></span><button class="icon" id="closeList" onclick="closeRail()" aria-label="Close checklist">✕</button></div>
+<div class="meter"><div id="fill"></div></div>
+<input type="search" id="search" aria-label="Search checklist" placeholder="Search problems or topics" autocomplete="off">
+<div class="row"><select id="filter" aria-label="Completion filter"><option value="">All problems</option><option value="todo">Unsolved</option><option value="done">Solved</option><option value="started">In progress</option></select><select id="difficulty" aria-label="Difficulty"><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+</div>
+<div id="list"></div>
+<button class="locate" onclick="locate()">Locate current problem</button>
+</section></main><div role="status" id="storage"></div>
+<dialog id="guide"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+ bug:'M6 12a6 6 0 0 1 12 0v4a6 6 0 0 1-12 0zM6 14H2m20 0h-4M7 10 3 7m14 3 4-3M7 18l-4 3m14-3 4 3M9 6 7 3m8 3 2-3M12 13v8',
+ play:'M6 4v16l14-8z',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 9v5l3 1M9 1h6',
+ bolt:'M13 2 4 14h7l-1 8 10-13h-8z',fire:'M13 2c0 5-6 6-5 11-2-1-2-3-2-4-7 11 8 18 13 9 3-6-3-9-6-16z',
+ hint:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 22h4',
+ left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',reset:'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+ check:'m4 12 5 5L20 6',close:'M5 5l14 14M5 19 19 5'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(['play','bolt','fire'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const modes=['Code Carousel','Bug Hunter']
+const symbols=['code','bug']
+const help=[
+ 'Reconstruct entire Python lines, including keywords and punctuation. Indentation is provided. Tab between gaps, then press Ctrl + Enter to run the tests. Use the reset arrow for a fresh set of blanks.',
+ 'One line contains a bug. Click the suspicious line to edit it, then run the tests. You can select another line at any time.'
+]
+</script>
+
+<script>
+const puzzles=/*DECK*/
+</script>
+<script>
+const mix=a=>{let b=[...a];for(let i=b.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+const fmt=v=>JSON.stringify(v).replace(/\b(true|false)\b/g,x=>x==='true'?'True':'False')
+const time=t=>[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')
+/*STATE*/
+function stats(){
+ $('stats').innerHTML='<span class="orange" title="Consecutive wins">'+icon('fire')+progress.streak+'</span><span class="gold">'+icon('bolt')+progress.xp+' XP</span><button class="icon" onclick="overview()" aria-label="How to play">'+icon('help')+'</button>'
+}
+function overview(){
+ $('guide').innerHTML='<div class="row"><h2>Distributed systems &amp; ML infrastructure</h2><button class="icon" onclick="$(\'guide\').close()" aria-label="Close">'+icon('close')+'</button></div><p>'+help[mode]+'</p><p>Earn 100 XP for your first clear of each card in each mode. A hint costs 10 XP. Revealing the answer gives no XP. Replays are for practice. Checking a box manually changes your checklist without awarding XP. Each mode has its own checklist.</p>'+modes.map((name,i)=>{
+ let count=puzzles.filter((p,j)=>progress.won[key(i,j)]).length
+ return '<button style="width:100%;justify-content:space-between" onclick="$(\'guide\').close();switchMode('+i+')">'+name+'<span class="mint">'+(count+' / '+puzzles.length)+'</span></button><div class="meter"><div style="width:'+count/puzzles.length*100+'%"></div></div>'
+ }).join('')+'<p><small>Python runs in your browser using Pyodide. The first load requires internet. Progress is saved locally when available.</small></p>'
+ $('guide').showModal()
+}
+$('home').onclick=overview
+function switchMode(i){
+ if(busy)return
+ saveDraft();mode=i
+ render()
+}
+function go(i){
+ if(busy)return
+ saveDraft();closeRail();pos=(i+puzzles.length)%puzzles.length
+ render()
+}
+function fresh(){
+ if(busy)return
+ let next=make()
+ for(let j=0;j<12&&JSON.stringify(next.gaps)===JSON.stringify(s.gaps);j++)next=make()
+ next.hint=s.done?0:s.hint;next.elapsed=s.elapsed
+ states[key()]=next;render()
+}
+function clock(){
+ return time(s.elapsed)
+}
+function tick(){
+ if(!busy&&!document.body.classList.contains('listing')&&!document.hidden&&!$('guide').open&&!s.done)s.elapsed++
+ if(s.elapsed%5===0&&!busy&&!s.done)saveDraft()
+ if($('clock'))$('clock').innerHTML=clock()
+}
+setInterval(tick,1000)
+function paint(t){
+ return t.split(/(\b(?:def|for|while|in|not|if|return|else|elif|and|or|import|from|False|True|solve|range|len|enumerate|max|min|next|math|inf|\d+)\b)/g).map((v,i)=>i%2?'<span class="'+(/^(solve|enumerate|max|min|len|range|next|math)$/.test(v)?'fn':/^(True|False|inf|\d+)$/.test(v)?'lit':'kw')+'">'+v+'</span>':esc(v)).join('')
+}
+function field(i,width){
+ let v=s.values[i]||''
+ return '<input aria-label="Blank '+(i+1)+'" id="gap'+i+'" autocomplete="off" spellcheck="false" autocapitalize="off" value="'+esc(v)+'" placeholder="'+(i+1)+'" style="width:'+Math.max(mode===0?32:8,mode===0?0:width+2,v.length+2)+'ch" oninput="edit('+i+',this)" '+(s.done?'disabled':'')+'>'
+}
+function edit(i,el){
+ s.values[i]=el.value
+ el.style.width=Math.max(mode===0?32:8,el.value.length+2)+'ch'
+ s.msg='';$('result').innerHTML='';saveDraft()
+}
+function pick(i){
+ if(busy||s.done)return
+ const scroll=document.querySelector('.code').scrollTop
+ s.line=i;s.values=[s.lines[i].trim()];s.msg='';render(false)
+ document.querySelector('.code').scrollTop=scroll
+ $('gap0').focus()
+}
+function code(){
+ return s.lines.map((line,i)=>{
+  let mark='<span class="num">'+(i+1)+'</span>',html=paint(line)
+  if(mode===1){
+   if(i===s.line)html=line.match(/^ */)[0]+field(0,line.trim().length)
+   else if(line.trim()&&!s.done)return '<button class="line pick" onclick="pick('+i+')">'+mark+html+'</button>'
+  }else{
+   let parts=[]
+   s.gaps.forEach(([l,a],j)=>{if(l===i+1)parts.push([line.indexOf(a),a,j])})
+   if(parts.length){
+    html='';let last=0
+    for(let [idx,a,j] of parts.sort((a,b)=>a[0]-b[0])){
+     html+=paint(line.slice(last,idx))+field(j,a.length)
+     last=idx+a.length
+    }
+    html+=paint(line.slice(last))
+   }
+  }
+  return '<div class="line">'+mark+html+'</div>'
+ }).join('')
+}
+function hint(){
+ s.hint=Math.min(2,s.hint+1);render(false)
+}
+/*LAYOUT*/
+</script>
+<script>
+function render(animate=true){
+ stats()
+ s=states[key()]??=loadDraft()
+ $('modes').innerHTML=modes.map((name,i)=>'<button aria-pressed="'+(i===mode)+'" class="'+(i===mode?'active':'')+'" onclick="switchMode('+i+')">'+icon(symbols[i])+name+'</button>').join('')
+ const {number:num,title,topic,difficulty:diff}=puzzles[pos]
+ const tag=puzzles[pos].track+' · '+String(num).padStart(3,'0')+' / '+puzzles.length
+ const main=layout()
+ let card=$('card')
+ card.innerHTML='<div class="hero"><div class="label">'+tag+'</div><h1>'+title+'</h1><div class="row"><span class="tag '+diff.toLowerCase()+'">'+diff+'</span><span class="tag">'+topic+'</span></div></div>'+main
+ if(animate&&card.getBoundingClientRect().top<0)window.scrollTo(0,0)
+ if(animate){card.classList.remove('slide');void card.offsetWidth;card.classList.add('slide')}
+ $('pager').innerHTML='<button onclick="move(-1)">'+icon('left')+'Previous</button><button class="dim" onclick="shuffleDeck()">Shuffle</button><button onclick="move(1)">Next'+icon('right')+'</button>'
+ saveDraft()
+ drawList(animate)
+ $('status').textContent=(mode===0?'Write complete lines · Indentation provided · Tab between lines  ·  Ctrl + Enter to run  ·  Swipe to change cards':help[mode])
+}
+function build(){
+ return s.lines.map((line,i)=>{
+  if(mode===1)return i===s.line?line.match(/^ */)[0]+s.values[0].trim():line
+  let inserts=[]
+  s.gaps.forEach(([l,a],j)=>{if(l===i+1)inserts.push([line.indexOf(a),a.length,s.values[j]])})
+  for(let [idx,len,value] of inserts.sort((a,b)=>b[0]-a[0]))line=line.slice(0,idx)+(mode===0?value.trim():value)+line.slice(idx+len)
+  return line
+ }).join('\n')
+}
+function report(html){s.msg=html;$('result').innerHTML=html}
+function finish(ok,html){
+ if(!ok){
+  progress.streak=0;save();stats()
+  report(html);return
+ }
+ const xp=progress.won[key()]?0:s.hint===2?0:s.hint?90:100
+ if(!s.done){
+  progress.xp+=xp
+  progress.streak++
+  progress.won[key()]=true
+  delete manual[key()]
+ }
+ s.done=true;saveDraft()
+ s.msg='<strong class="pass">'+icon('check')+' All '+puzzles[pos].tests.length+' passed'+(xp?' · +'+xp+' XP':'')+'</strong>'+html
+ render(false)
+}
+function advance(){
+ for(let step=1;step<=puzzles.length;step++){
+  const i=(pos+step)%puzzles.length
+  if(inTrack(puzzles[i])&&!checked(i)&&!states[key(mode,i)]?.done){go(i);return}
+ }
+ move(1)
+}
+function workerMain(){
+ const base='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'
+ let py
+ async function boot(){
+  try{
+   importScripts(base+'pyodide.js')
+   py=await loadPyodide({indexURL:base})
+   postMessage({ready:true})
+  }catch(e){postMessage({offline:true})}
+ }
+ onmessage=async e=>{
+  try{
+   py.globals.set('payload',JSON.stringify(e.data))
+   const output=await py.runPythonAsync(`
+#JUDGE
+check(payload)
+`)
+   postMessage({rows:JSON.parse(output)})
+  }catch(e){postMessage({error:String(e).slice(-320)})}
+ }
+ boot()
+}
+function lock(flag){
+ busy=flag
+ for(const id of ['track','modes','pager','card','stats','rail','home','openList'])$(id).inert=flag
+ if(!flag)clearTimeout(limit)
+}
+function cancel(){
+ if(runner)runner.terminate()
+ runner=null;ready=false;lock(false)
+}
+function offline(){
+ cancel()
+ report('<span class="fail">Python could not load. Connect to the internet and retry, or use the reference check below.</span><br><button class="secondary" onclick="reference()">Compare with reference</button>')
+}
+function reference(){
+ const expected=puzzles[pos].code
+ if(build()!==expected){
+  report('Code differs from the reference. Run Python online to check alternative answers.')
+  return
+ }
+ const note='<span class="mint">Reference match · No Python tests run or XP awarded.</span>'
+ s.done=true
+ s.msg=note
+ render(false)
+}
+function receive(data){
+ if(data.offline){offline();return}
+ if(data.ready){ready=true;execute();return}
+ lock(false)
+ if(data.error){report('<span class="fail">'+esc(data.error)+'</span>');return}
+ const rows=data.rows,passed=rows.filter(x=>x[0]).length
+ const summary=rows.map(([ok,actual],i)=>{
+  let [args,expected]=puzzles[pos].tests[i]
+  return '<div class="'+(ok?'pass':'fail')+'">'+(ok?'✓ ':'× ')+esc(puzzles[pos].entry+'('+args.map(fmt).join(', ')+')')+(ok?'':esc(' → '+actual+' · expected '+fmt(expected)))+'</div>'
+ }).join('')
+ finish(passed===rows.length,(passed===rows.length?'':'<strong class="fail">'+passed+' / '+rows.length+' passed · Try again</strong>')+'<details '+(passed===rows.length?'':'open')+'><summary>Test results</summary>'+summary+'</details>')
+}
+function execute(){
+ clearTimeout(limit)
+ report('Running '+puzzles[pos].tests.length+' cases…')
+ limit=setTimeout(()=>{cancel();finish(false,'<span class="fail">Time limit reached. Check that every loop makes progress.</span>')},3500)
+ const p=puzzles[pos]
+ runner.postMessage({code:build(),tests:p.tests})
+}
+function submitCode(){
+ if(busy)return
+ if(s.done){advance();return}
+ if(mode===1&&s.line==null){report('Select a line to fix first.');return}
+ let idx=s.gaps.findIndex((_,i)=>!s.values[i]?.trim())
+ if(idx!==-1){report('Fill each gap before running.');$('gap'+idx)?.focus();return}
+ lock(true)
+ if(ready){execute();return}
+ report('Loading Python for the first run…')
+ try{
+  const url=URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'}))
+  runner=new Worker(url);URL.revokeObjectURL(url)
+  runner.onmessage=e=>receive(e.data)
+  runner.onerror=offline
+  limit=setTimeout(offline,60000)
+ }catch(e){offline()}
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeRail()
+ if(document.body.classList.contains('listing')||$('guide').open||busy||e.target.closest('#rail'))return
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();submitCode()}
+ if(!e.target.matches('input,select')&&['ArrowRight','ArrowLeft'].includes(e.key))move((e.key==='ArrowRight'?1:-1))
+})
+let touch
+$('card').addEventListener('touchstart',e=>{
+ touch=e.target.closest('button,input,.code')?null:e.touches[0]
+},{passive:true})
+$('card').addEventListener('touchend',e=>{
+ if(!touch)return
+ let end=e.changedTouches[0],d=end.clientX-touch.clientX
+ if(Math.abs(d)>65&&Math.abs(d)>2*Math.abs(end.clientY-touch.clientY))move((d<0?1:-1))
+ touch=null
+},{passive:true})
+/*RAIL*/
+render()
+</script>
+</html>

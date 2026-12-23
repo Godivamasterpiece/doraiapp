@@ -1,25 +1,6 @@
-<!-- ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
+import game from "../../game/prototype.html?raw";
 
-<Layout>
-	<Welcome />
-</Layout> -->
-
+export const prerender = true;
 ---
-import SiteLayout from "../layouts/SiteLayout.astro"
-import { SignedIn, SignedOut } from '@clerk/astro/components'
----
-
-<SiteLayout title="Clerk + Astro">
-  <SignedOut>
-    <p>Sign in to try Clerk out!</p>
-  </SignedOut>
-  <SignedIn>
-    <p>You are signed in!</p>
-  </SignedIn>
-</SiteLayout>
+<Fragment set:html={game} />

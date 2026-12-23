@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraRush · Distributed systems &amp; ML infrastructure</title>
+<style>
+*{box-sizing:border-box} :root{
+ color-scheme:dark;
+ --ink:#edf2f7;--text:#ccd5df;--dim:#a0adbe;
+ --line:#303b48;--panel:#191f28;--soft:#10151c;
+ --mint:#5fe1c0;--tint:#163732;--focus:#368d7c;
+ --amber:#f2c479;--red:#ff929d;--raised:#232c38;--warm:#352b20;
+ --shadow:0 2px 5px #0002,0 8px 26px #0003;
+ --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.55 system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:10px 15px;font-weight:600;white-space:nowrap}
+button:hover:not(:disabled){background:#2a3542;color:var(--ink)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px solid var(--mint)}svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.bar,main{max-width:1072px;margin:auto;padding:0 24px}.bar,.row,.tools,.foot,nav,.stats{display:flex;align-items:center;gap:12px}
+.bar{height:74px;justify-content:space-between}.brand{font-size:24px;letter-spacing:-1.2px;font-weight:850;padding:0;gap:0}.brand svg{width:33px;height:33px;margin-right:9px}.mint,.brand span,.active{color:var(--mint)}
+.stats{font: bold 15px var(--mono);gap:22px}.stats span{display:flex;align-items:center;gap:7px}.gold{color:var(--amber)}.orange{color:#ffa479}.icon{padding:8px;color:var(--dim)}.stats button{border:1px solid var(--line)}
+nav{justify-content:space-between;margin:24px auto 19px;gap:4px;overflow:auto;scrollbar-width:none}nav button{color:var(--dim);font-size:14px;flex:auto;padding:12px 13px;border:1px solid var(--line)}nav .active{background:var(--tint);border-color:var(--focus)}
+#card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow);position:relative}
+.hero{background:var(--panel)}
+
+
+.label{font:bold 12px/1.5 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}.hero .label{color:var(--mint)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.5vw,32px);letter-spacing:-1.3px;line-height:1.18;margin:9px 0 12px}h2{font-size:22px}h3{font-size:16px}
+.tag{font-size:12px;display:inline-block;background:var(--raised);color:var(--text);border-radius:6px;padding:3px 10px;font-weight:600}.easy{background:var(--tint);color:var(--mint)}.medium{background:var(--warm);color:var(--amber)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;border-top:1px solid var(--line)}
+.editor{background:var(--panel);min-width:0;display:flex;flex-direction:column}.tools,.foot{justify-content:space-between;padding:13px 23px;flex-wrap:wrap}.tools{border-bottom:1px solid var(--line);font-size:13px;color:var(--text)}.tools .row{gap:8px}.time{font:600 14px var(--mono);color:var(--ink)}.time svg{color:var(--dim)}
+.code{background:#121821;font:15px/36px var(--mono);padding:18px 18px 22px 0;overflow:auto;tab-size:4;min-height:248px;flex:1}
+.line{white-space:pre;min-width:max-content;display:block;text-align:left;font-weight:400;padding:0;border-radius:0;width:100%}
+.num{display:inline-block;width:47px;text-align:right;margin-right:22px;color:#8999ad;font-size:13px;user-select:none}.kw{color:#c5a3ff}.fn{color:#7ac6ff}.lit{color:#ffb681}
+input{background:#152f30;border:1px dashed #479d8e;border-radius:6px;height:29px;text-align:center;color:#b0f5e1;min-width:65px;max-width:62vw;padding:2px 7px;outline:none;vertical-align:middle;font:inherit;line-height:1}
+input:focus{border-style:solid;border-color:var(--mint);box-shadow:0 0 0 3px #5fe1c025}input::placeholder{font-size:12px;color:#8dd5c4}input:disabled{opacity:1}
+aside{padding:22px 23px;border-left:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px}aside p{margin:8px 0 18px}aside h3{color:var(--ink);display:flex;gap:9px;align-items:center}aside h3 svg{color:var(--mint)}.example{font:13px/1.8 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;margin:9px 0 15px}.dim,small{color:var(--dim)}.tip{color:var(--amber);font-size:13px;margin-top:11px;white-space:pre-wrap}
+.foot{border-top:1px solid var(--line);padding:15px 21px;font-size:13px}.primary,.primary:hover:not(:disabled){background:var(--mint);color:#092c25;font-weight:750}.primary:hover:not(:disabled){background:#85efd4}.secondary,.chip{background:var(--soft);border:1px solid var(--line);font-size:14px}.secondary{padding:8px 12px}.chip{font-family:var(--mono);padding:7px 11px}.chosen{border-color:var(--mint);color:var(--mint)}.options{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.extra{padding:0 23px 20px}.extra:empty{display:none}
+#result{border-top:1px solid var(--line);padding:16px 23px;font-size:14px;overflow-wrap:anywhere}#result:empty{display:none}.fail{color:var(--red)}.pass{color:var(--mint)}details{margin-top:8px}summary{cursor:pointer}details div{font:13px/1.8 var(--mono)}
+.carousel{display:flex;align-items:center;justify-content:space-between;margin:16px 0 25px;color:var(--dim);font-size:14px}.dots{display:flex;align-items:center;gap:3px}.dots button{padding:10px 4px}.dots i{display:block;background:#394762;border-radius:8px;width:8px;height:8px}.dots .done i{background:#439e83}.dots .here i{width:26px;background:var(--mint)}
+.center{text-align:center;padding:36px 16px}.center p{margin:10px auto 20px;color:var(--dim);max-width:480px}.center .options{justify-content:center}.big{font-size:34px;font-weight:bold}.line.pick:hover{background:#34282b!important}.pick .num{color:var(--dim)}
+dialog{width:min(500px,93vw);background:var(--panel);color:var(--ink);padding:25px;border:1px solid var(--line);border-radius:18px}dialog::backdrop{background:#06090dbb;backdrop-filter:blur(5px)}dialog p{margin:12px 0;color:var(--text)}dialog .row{justify-content:space-between}.meter{height:6px;background:var(--line);border-radius:5px;margin-top:6px}.meter div{height:100%;background:var(--mint);border-radius:5px}.slide{animation:slide .24s ease-out}@keyframes slide{from{opacity:.45;transform:translateX(var(--dx,22px))}}.status{color:var(--dim);font-size:13px;text-align:center;margin:0 auto 24px}
+@media(max-width:810px){.grid{grid-template-columns:1fr}aside{grid-row:1;border:0;padding:14px 18px}aside p{margin:4px 0 8px}.example{margin:4px 0 8px;padding:6px 10px}.example br{display:none}.example .dim{margin-right:6px}aside .label,aside h3{display:none}.hero{padding:19px}.bar,main{padding:0 12px}.code{font-size:13px;line-height:34px;min-height:0}.num{width:25px;margin-right:11px}.foot,.tools{padding:12px}.stats{gap:9px;font-size:13px}.bar{height:59px}.brand{font-size:20px}.brand svg{width:26px;margin-right:4px}nav{margin:12px 0}.carousel button{font-size:13px;padding:8px}.dots button{padding:8px 3px}.hide{display:none}.foot .row{gap:6px}.tag{font-size:11px}.hero h1{max-width:74%}.row{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.source{display:inline-block;color:var(--mint);font-size:13px;margin:7px 0;text-underline-offset:3px}
+aside details{margin:10px 0 14px;color:var(--dim);font-size:13px}
+aside .goal{color:var(--amber);font-size:13px}
+aside .example{margin-bottom:8px}
+@media(min-width:811px){.grid{grid-template-columns:minmax(0,1fr) 350px}aside{padding:18px 21px}aside p{margin:5px 0 12px}}
+.bar,main{max-width:1450px;padding-inline:clamp(14px,3vw,46px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,394px);gap:26px;align-items:start;margin-top:24px}
+.play{min-width:0}nav{margin:0 0 16px;gap:10px}nav button{background:var(--panel)}
+#rail{display:flex;flex-direction:column;position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:15px;overflow:hidden;height:calc(100dvh - 120px);min-height:360px}
+.railhead{padding:19px 17px 15px;background:var(--panel)}
+.railhead h2{font-size:19px;letter-spacing:-.4px}
+#total{margin-left:auto;font:600 14px var(--mono);color:var(--mint)}
+.meter{margin:11px 0 16px}.meter div{transition:width .2s}
+#search,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;font:13px system-ui;text-align:left;padding:9px 10px;min-width:0}
+#search{width:100%;height:38px;max-width:none;margin-bottom:10px}
+#search::placeholder{font:13px system-ui;color:var(--dim)}
+select{width:50%;cursor:pointer}
+#list{overflow:auto;flex:1;scrollbar-color:#465366 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+#list .group{border-radius:0;padding:11px 15px;background:var(--raised);width:100%;font-size:13px;color:var(--text);justify-content:flex-start;position:sticky;top:0;text-align:left;white-space:normal;z-index:1}
+.group small{margin-left:auto;font:12px var(--mono)}.group svg{width:15px}.group[aria-expanded=true] svg{transform:rotate(-90deg)}
+.task{display:flex;align-items:center;padding-left:15px;border-bottom:1px solid var(--line)}
+.task.current button:hover{background:transparent}.task:hover{background:var(--soft)}.task.current{background:var(--tint);box-shadow:inset 3px 0 var(--mint)}
+.task input{box-shadow:none;width:16px;height:16px;min-width:16px;accent-color:var(--mint);cursor:pointer;margin:0}
+.task input:focus-visible{outline:1px solid var(--mint)}
+.task button{padding:11px;flex:1;white-space:normal;text-align:left;justify-content:space-between;font-size:13px;line-height:1.4;color:var(--text);font-weight:500}
+.task button span{flex:1}.task b{color:var(--dim);font:11px var(--mono);padding-right:7px}.task small{font:11px var(--mono)}
+.task.current button,.Easy{color:var(--mint)}.Medium{color:var(--amber)}.hard{background:#40252d}.Hard,.hard{color:var(--red)}.task i{font:600 11px var(--mono);padding:2px 3px}
+.locate{border-top:1px solid var(--line);font-size:13px;color:var(--dim);border-radius:0}
+#shade,#openList,#closeList{display:none}
+.problem{padding:17px 25px;border-block:1px solid var(--line);font-size:14px;color:var(--text)}
+.problem h3{color:var(--ink)}.problem svg{color:var(--mint)}.problem .row{justify-content:space-between}
+.problem p{margin:6px 0}.problem .source{margin:0}
+.problem .example{display:flex;flex-wrap:wrap;gap:4px 24px;margin:9px 0;padding:8px 12px;line-height:1.55}
+.example div{max-width:100%;overflow-wrap:anywhere}.problem details{color:var(--dim);font-size:13px;margin:4px 0}
+.problem pre{overflow:auto}.hero h1{max-width:100%}.hero{padding:20px 25px}
+.code{max-height:53vh;min-height:160px;scrollbar-color:#465366 transparent;line-height:33px}
+.tip{padding:12px 23px;background:var(--warm);margin:0}
+#storage{text-align:center;color:var(--amber)}#result details div{overflow-wrap:anywhere}
+@media(max-width:1050px){
+main{display:block;margin-top:14px}
+#openList{display:flex;float:right;height:47px;margin-left:8px}#closeList{display:flex}
+#rail{display:none;position:fixed;right:0;top:0;z-index:10;width:min(92vw,390px);height:100dvh;min-height:0;border-radius:0}
+.listing #rail{display:flex}.listing #shade{display:block;position:fixed;inset:0;background:#06090dbb;z-index:9}
+body.listing{overflow:hidden}
+}
+@media(max-width:600px){
+#openList{float:none;margin:0 0 9px auto;height:34px;font-size:12px}
+nav button{font-size:13px;padding:10px 6px}nav{margin-bottom:10px}
+.problem{padding:12px 14px}.problem .example{font-size:12px}.hero{padding:15px}.hero h1{font-size:23px}
+.code{font-size:13px;line-height:34px}
+}
+#track{width:100%;margin-bottom:12px;color:var(--ink);font-size:14px;font-weight:600;padding:10px 14px}
+@media(max-width:1050px){#track{width:calc(100% - 136px);height:47px}}
+@media(max-width:600px){#openList{float:right}#track{width:calc(100% - 116px);height:34px;padding:5px 8px;font-size:13px}}
+@media(max-width:600px){.slide{--dx:10px}}
+
+</style>
+<header><div class="bar"><button class="brand" id="home" aria-label="InfraRush overview"><svg viewBox="0 0 32 32" fill="var(--mint)"><path d="M14 1h15L18 13h10L6 32l6-14H3z"/></svg>Infra<span>Rush</span></button><div class="stats" id="stats"></div></div></header>
+<main><section class="play"><button id="openList" class="secondary" onclick="openRail()">☰ &nbsp; Checklist</button><select id="track" aria-label="Practice track"><option value="">All tracks</option><option>Distributed systems</option><option>ML infrastructure</option></select><nav id="modes" aria-label="Game modes"></nav><article id="card"></article><div class="carousel" id="pager"></div><div class="status" id="status"></div></section>
+<div id="shade" onclick="closeRail()"></div>
+<section id="rail" aria-label="Problem checklist">
+<div class="railhead">
+<div class="row"><h2>Checklist</h2><span id="total"></span><button class="icon" id="closeList" onclick="closeRail()" aria-label="Close checklist">✕</button></div>
+<div class="meter"><div id="fill"></div></div>
+<input type="search" id="search" aria-label="Search checklist" placeholder="Search problems or topics" autocomplete="off">
+<div class="row"><select id="filter" aria-label="Completion filter"><option value="">All problems</option><option value="todo">Unsolved</option><option value="done">Solved</option><option value="started">In progress</option></select><select id="difficulty" aria-label="Difficulty"><option value="">Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+</div>
+<div id="list"></div>
+<button class="locate" onclick="locate()">Locate current problem</button>
+</section></main><div role="status" id="storage"></div>
+<dialog id="guide"></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+ bug:'M6 12a6 6 0 0 1 12 0v4a6 6 0 0 1-12 0zM6 14H2m20 0h-4M7 10 3 7m14 3 4-3M7 18l-4 3m14-3 4 3M9 6 7 3m8 3 2-3M12 13v8',
+ play:'M6 4v16l14-8z',clock:'M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 9v5l3 1M9 1h6',
+ bolt:'M13 2 4 14h7l-1 8 10-13h-8z',fire:'M13 2c0 5-6 6-5 11-2-1-2-3-2-4-7 11 8 18 13 9 3-6-3-9-6-16z',
+ hint:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 22h4',
+ left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',reset:'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+ check:'m4 12 5 5L20 6',close:'M5 5l14 14M5 19 19 5'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(['play','bolt','fire'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const modes=['Code Carousel','Bug Hunter']
+const symbols=['code','bug']
+const help=[
+ 'Reconstruct entire Python lines, including keywords and punctuation. Indentation is provided. Tab between gaps, then press Ctrl + Enter to run the tests. Use the reset arrow for a fresh set of blanks.',
+ 'One line contains a bug. Click the suspicious line to edit it, then run the tests. You can select another line at any time.'
+]
+</script>
+
+<script>
+const puzzles=[{"number":1,"id":"write-quorum","title":"Write Quorum","difficulty":"Easy","track":"Distributed systems","topic":"Replication and consistency","prompt":"A write needs a strict majority of n replicas. Return True if enough distinct replica IDs acknowledged it. All IDs are valid, but retries may repeat them.","hint":"Count each replica once. An even split is insufficient.","code":"def solve(n, acks):\n    voters = set(acks)\n    needed = n // 2 + 1\n    return len(voters) >= needed","bugs":[[2,"    voters = list(acks)"],[3,"    needed = n // 2"]],"lines":[2,3,4],"entry":"solve","tests":[[[5,[1,1,3]],false],[[3,[1,2]],true],[[4,[1,2]],false],[[1,[]],false]]},{"number":2,"id":"read-repair","title":"Read Repair","difficulty":"Easy","track":"Distributed systems","topic":"Replication and consistency","prompt":"Replicas report integer versions in replica order. Return the zero-based indices of replicas behind the newest version. An empty poll needs no repairs.","hint":"Find the highest observed version before selecting stale indices.","code":"def solve(versions):\n    latest = max(versions, default=0)\n    stale = []\n    for i, version in enumerate(versions):\n        if version < latest:\n            stale.append(i)\n    return stale","bugs":[[2,"    latest = min(versions, default=0)"],[5,"        if version <= latest:"]],"lines":[2,3,4,5,6,7],"entry":"solve","tests":[[[[3,5,5,2]],[0,3]],[[[]],[]],[[[2,2]],[]],[[[1,4]],[0]]]},{"number":3,"id":"vector-clock-order","title":"Vector Clock Order","difficulty":"Medium","track":"Distributed systems","topic":"Replication and consistency","prompt":"Compare equal-length vector clocks a and b. Return \"before\" if a is componentwise no larger and strictly smaller somewhere, \"after\" for the reverse, \"equal\" for a tie, or \"concurrent\" otherwise.","hint":"Track whether either clock leads in any dimension. Both flags can be true.","code":"def solve(a, b):\n    less = any(x < y for x, y in zip(a, b))\n    more = any(x > y for x, y in zip(a, b))\n    if less and more:\n        return \"concurrent\"\n    if less:\n        return \"before\"\n    return \"after\" if more else \"equal\"","bugs":[[2,"    less = any(x <= y for x, y in zip(a, b))"],[4,"    if less or more:"]],"lines":[2,3,4,5,6,7,8],"entry":"solve","tests":[[[[2,1],[1,3]],"concurrent"],[[[1,2],[1,3]],"before"],[[[3],[3]],"equal"],[[[4,0],[2,0]],"after"]]},{"number":4,"id":"raft-commit-index","title":"Raft Commit Index","difficulty":"Hard","track":"Distributed systems","topic":"Replication and consistency","prompt":"In a fixed cluster, terms lists log terms starting at index 1. Each match value is a replica’s highest matching index, including the leader. Return the largest index above committed replicated by a strict majority and from the current term. Otherwise keep committed.","hint":"Scan backward. An older-term entry cannot advance the commit index directly.","code":"def solve(terms, match, current, committed):\n    for i in range(len(terms), committed, -1):\n        if terms[i - 1] != current:\n            continue\n        votes = sum(m >= i for m in match)\n        if votes > len(match) // 2:\n            return i\n    return committed","bugs":[[3,"        if terms[i - 1] == current:"],[5,"        votes = sum(m > i for m in match)"]],"lines":[2,3,4,5,6,7,8],"entry":"solve","tests":[[[[1,2,2],[3,2,1],2,0],2],[[[1,2],[2,1,1],2,0],0],[[[1,2],[2,2,1,1],2,1],1],[[[],[0],1,0],0]]},{"number":5,"id":"hash-ring-lookup","title":"Hash Ring Lookup","difficulty":"Easy","track":"Distributed systems","topic":"Routing and resilience","prompt":"Given sorted, unique token positions on a nonempty ring, return the first token at or clockwise after key. Wrap to the smallest token if needed.","hint":"An exact match owns its key. Binary search finds the lower bound.","code":"def solve(tokens, key):\n    from bisect import bisect_left\n    i = bisect_left(tokens, key)\n    return tokens[i % len(tokens)]","bugs":[[3,"    i = bisect_left(tokens, key + 1)"],[4,"    return tokens[min(i, len(tokens) - 1)]"]],"lines":[3,4],"entry":"solve","tests":[[[[2,7,10],8],10],[[[2,7],7],7],[[[3,8],9],3],[[[5],0],5]]},{"number":6,"id":"retry-schedule","title":"Retry Schedule","difficulty":"Easy","track":"Distributed systems","topic":"Routing and resilience","prompt":"Return the absolute times of the next count retries starting from time zero. Start with delay base, double after each retry, and cap every delay at cap. All parameters are nonnegative integers.","hint":"Cap the interval, then add it to the running time.","code":"def solve(base, cap, count):\n    times = []\n    now = 0\n    for i in range(count):\n        now += min(base * 2**i, cap)\n        times.append(now)\n    return times","bugs":[[5,"        now += max(base * 2**i, cap)"],[5,"        now = min(base * 2**i, cap)"]],"lines":[2,3,4,5,6,7],"entry":"solve","tests":[[[2,5,4],[2,6,11,16]],[[9,3,1],[3]],[[1,2,0],[]],[[1,2,2],[1,3]]]},{"number":7,"id":"token-bucket","title":"Token Bucket","difficulty":"Medium","track":"Distributed systems","topic":"Routing and resilience","prompt":"Start full at time zero. Refill rate tokens per second up to capacity. For sorted integer arrival times, return whether each request can consume one token. A rejection costs nothing.","hint":"Apply elapsed refill before each request, even after a rejection.","code":"def solve(capacity, rate, arrivals):\n    tokens = capacity\n    last = 0\n    accepted = []\n    for t in arrivals:\n        tokens = min(capacity, tokens + (t - last) * rate)\n        last = t\n        accepted.append(tokens >= 1)\n        if tokens:\n            tokens -= 1\n    return accepted","bugs":[[6,"        tokens = min(capacity, tokens + (t) * rate)"],[8,"        accepted.append(tokens > 1)"]],"lines":[2,3,4,5,6,7,8,9,10,11],"entry":"solve","tests":[[[2,1,[0,0,0,1,1]],[true,true,false,true,false]],[[1,2,[8,8]],[true,false]],[[1,0,[0,9]],[true,false]],[[3,1,[]],[]]]},{"number":8,"id":"sliding-window-limit","title":"Sliding Window Limit","difficulty":"Medium","track":"Distributed systems","topic":"Routing and resilience","prompt":"For sorted request times, return the indices accepted under a limit of k accepted requests in (t - width, t]. Both k and width are positive. Exclude rejected requests from future counts.","hint":"Evict timestamps at the left boundary before checking capacity.","code":"def solve(times, width, k):\n    from collections import deque\n    recent = deque()\n    result = []\n    for i, t in enumerate(times):\n        while recent and recent[0] <= t - width:\n            recent.popleft()\n        if len(recent) < k:\n            recent.append(t)\n            result.append(i)\n    return result","bugs":[[6,"        while recent and recent[0] < t - width:"],[8,"        if len(recent) <= k:"]],"lines":[3,4,5,6,7,8,9,10,11],"entry":"solve","tests":[[[[0,1,2,5,5],5,2],[0,1,3]],[[[3,3,4],1,1],[0,2]],[[[1,1,4,4],3,2],[0,1,2,3]],[[[],3,1],[]]]},{"number":9,"id":"idempotent-replay","title":"Idempotent Replay","difficulty":"Easy","track":"Distributed systems","topic":"Streams and recovery","prompt":"Each event is [request ID, delta]. Return the total delta after applying only the first occurrence of each ID, even if a retry carries a different amount.","hint":"Remember IDs across the entire replay, including nonadjacent retries.","code":"def solve(events):\n    seen = set()\n    total = 0\n    for key, delta in events:\n        if key not in seen:\n            seen.add(key)\n            total += delta\n    return total","bugs":[[5,"        if key in seen:"],[6,"            seen.add(delta)"]],"lines":[2,3,4,5,6,7,8],"entry":"solve","tests":[[[[[1,8],[2,-3],[1,5]]],5],[[[]],0],[[[[3,2],[4,2]]],4],[[[[7,0],[7,4]]],0]]},{"number":10,"id":"safe-consumer-offset","title":"Safe Consumer Offset","difficulty":"Medium","track":"Distributed systems","topic":"Streams and recovery","prompt":"Starting at the next unread offset start, completed offsets arrive out of order. After each completion return the first offset still missing. Ignore duplicates and offsets below start.","hint":"Buffer completions beyond a gap. One arrival can release several offsets.","code":"def solve(start, completed):\n    pending = set()\n    offsets = []\n    for x in completed:\n        if x >= start:\n            pending.add(x)\n        while start in pending:\n            pending.remove(start)\n            start += 1\n        offsets.append(start)\n    return offsets","bugs":[[7,"        if start in pending:"],[5,"        if x > start:"]],"lines":[2,3,4,5,6,7,8,9,10,11],"entry":"solve","tests":[[[3,[4,5,3,4]],[3,3,6,6]],[[0,[0,0,2]],[1,1,1]],[[2,[]],[]],[[1,[0,1]],[1,2]]]},{"number":11,"id":"global-watermark","title":"Global Watermark","difficulty":"Medium","track":"Distributed systems","topic":"Streams and recovery","prompt":"Each [partition, time] updates one of n partitions numbered from zero. After each event return -1 until all partitions report, then the minimum of their maximum observed times. Times are nonnegative.","hint":"An old event cannot move a partition backward. The slowest partition bounds progress.","code":"def solve(n, events):\n    latest = [-1] * n\n    result = []\n    for p, t in events:\n        latest[p] = max(latest[p], t)\n        result.append(min(latest))\n    return result","bugs":[[5,"        latest[p] = t"],[6,"        result.append(max(latest))"]],"lines":[2,3,4,5,6,7],"entry":"solve","tests":[[[2,[[0,5],[1,3],[1,1],[1,9]]],[-1,3,3,5]],[[1,[[0,0]]],[0]],[[3,[[2,1]]],[-1]],[[2,[]],[]]]},{"number":12,"id":"checkpoint-barriers","title":"Checkpoint Barriers","difficulty":"Hard","track":"Distributed systems","topic":"Streams and recovery","prompt":"Each of n workers reports strictly increasing checkpoint IDs starting at 1 without gaps. Given [worker, ID] reports in arrival order, return the IDs as they become complete across all workers.","hint":"Workers may run ahead. Keep a separate count per checkpoint.","code":"def solve(n, reports):\n    counts = {}\n    ready = []\n    for worker, epoch in reports:\n        counts[epoch] = counts.get(epoch, 0) + 1\n        if counts[epoch] == n:\n            ready.append(epoch)\n            del counts[epoch]\n    return ready","bugs":[[6,"        if counts[epoch] == 1:"],[7,"            ready.append(worker)"]],"lines":[2,3,4,5,6,7,8,9],"entry":"solve","tests":[[[2,[[0,1],[0,2],[1,1]]],[1]],[[1,[[0,1],[0,2]]],[1,2]],[[2,[[0,1]]],[]],[[3,[]],[]]]},{"number":13,"id":"shard-an-epoch","title":"Shard an Epoch","difficulty":"Easy","track":"ML infrastructure","topic":"Data pipelines","prompt":"Distribute samples in their given order across world workers by round robin. Return the samples for zero-based rank. Do not pad or drop the tail.","hint":"Assign by position in the epoch, independent of sample ID.","code":"def solve(samples, world, rank):\n    shard = []\n    for i, sample in enumerate(samples):\n        if i % world == rank:\n            shard.append(sample)\n    return shard","bugs":[[4,"        if sample % world == rank:"],[4,"        if i % world != rank:"]],"lines":[2,3,4,5,6],"entry":"solve","tests":[[[[8,9,4,6,5],2,1],[9,6]],[[[7],4,2],[]],[[[7,2,3],2,0],[7,3]],[[[],1,0],[]]]},{"number":14,"id":"padding-waste","title":"Padding Waste","difficulty":"Easy","track":"ML infrastructure","topic":"Data pipelines","prompt":"For each batch of sequence lengths, pad every sequence to the longest in that batch. Return the total number of padding tokens across all batches. Empty batches cost zero.","hint":"Subtract the number of real tokens from each padded rectangle.","code":"def solve(batches):\n    waste = 0\n    for batch in batches:\n        width = max(batch, default=0)\n        waste += width * len(batch) - sum(batch)\n    return waste","bugs":[[4,"        width = min(batch, default=0)"],[5,"        waste = width * len(batch) - sum(batch)"]],"lines":[2,3,4,5,6],"entry":"solve","tests":[[[[[2,5],[4,1,2]]],8],[[[[],[1]]],0],[[[[0,3]]],3],[[[]],0]]},{"number":15,"id":"point-in-time-feature","title":"Point-in-Time Feature","difficulty":"Medium","track":"ML infrastructure","topic":"Data pipelines","prompt":"Feature values are sorted by unique timestamps in times. For each query time, return the most recent value at or before it. Use -1 if no feature existed yet. Never read a future value.","hint":"Find the first timestamp strictly after each query, then step back one position.","code":"def solve(times, values, queries):\n    from bisect import bisect_right\n    result = []\n    for t in queries:\n        i = bisect_right(times, t) - 1\n        result.append(values[i] if i >= 0 else -1)\n    return result","bugs":[[5,"        i = bisect_right(times, t - 1) - 1"],[6,"        result.append(values[i] if i > 0 else -1)"]],"lines":[3,4,5,6,7],"entry":"solve","tests":[[[[2,6],[8,3],[1,2,5,6,9]],[-1,8,8,3,3]],[[[],[],[1]],[-1]],[[[0],[2],[]],[]],[[[1],[0],[3,1]],[0,0]]]},{"number":16,"id":"pipeline-critical-path","title":"Pipeline Critical Path","difficulty":"Hard","track":"ML infrastructure","topic":"Data pipelines","prompt":"Stages run in parallel once all dependencies finish. For each stage i, parents[i] contains only earlier indices. Given durations, return the earliest time the entire pipeline finishes. An empty pipeline takes zero.","hint":"Keep finish times in index order. Wait for the latest parent, including on branches that merge.","code":"def solve(durations, parents):\n    finish = []\n    for i, cost in enumerate(durations):\n        start = max((finish[j] for j in parents[i]), default=0)\n        finish.append(start + cost)\n    return max(finish, default=0)","bugs":[[4,"        start = min((finish[j] for j in parents[i]), default=0)"],[5,"        finish.append(cost)"]],"lines":[2,3,4,5,6],"entry":"solve","tests":[[[[2,5,3,4],[[],[],[0,1],[0]]],8],[[[],[]],0],[[[8,1],[[],[]]],8],[[[1,2,3],[[],[0],[1]]],6]]},{"number":17,"id":"gradient-accumulation","title":"Gradient Accumulation","difficulty":"Easy","track":"ML infrastructure","topic":"Distributed training","prompt":"Return the one-based microbatch numbers at which to update the optimizer. Step after every k microbatches and flush a final partial group. k is positive.","hint":"A full group and the last batch can coincide. Emit only one update then.","code":"def solve(count, k):\n    steps = []\n    for i in range(1, count + 1):\n        if i % k == 0 or i == count:\n            steps.append(i)\n    return steps","bugs":[[4,"        if i % k == 0 and i == count:"],[3,"    for i in range(1, count):"]],"lines":[2,3,4,5,6],"entry":"solve","tests":[[[7,3],[3,6,7]],[[6,3],[3,6]],[[0,2],[]],[[2,5],[2]]]},{"number":18,"id":"weighted-all-reduce","title":"Weighted All-Reduce","difficulty":"Medium","track":"ML infrastructure","topic":"Distributed training","prompt":"Each worker reports a mean gradient vector and a positive sample count. Return the global sample mean for each coordinate. At least one worker participates and vector sizes match.","hint":"Weight each local mean by its count before summing. Divide by the total sample count.","code":"def solve(grads, counts):\n    total = sum(counts)\n    result = []\n    for column in zip(*grads):\n        weighted = sum(g * n for g, n in zip(column, counts))\n        result.append(weighted / total)\n    return result","bugs":[[5,"        weighted = sum(g for g, n in zip(column, counts))"],[2,"    total = len(counts)"]],"lines":[2,3,4,5,6,7],"entry":"solve","tests":[[[[[1,4],[5,0]],[1,3]],[4,1]],[[[[2],[3]],[1,1]],[2.5]],[[[[-1,0]],[4]],[-1,0]],[[[[],[]],[2,1]],[]]]},{"number":19,"id":"gradient-buckets","title":"Gradient Buckets","difficulty":"Medium","track":"ML infrastructure","topic":"Distributed training","prompt":"Gradients become ready in order, with sizes in MB. Pack consecutive gradients greedily into buckets of at most cap MB. An oversized gradient gets its own bucket. Return bucket sizes. All sizes are positive.","hint":"Flush a nonempty bucket before adding a gradient that would exceed the cap.","code":"def solve(sizes, cap):\n    buckets = []\n    used = 0\n    for size in sizes:\n        if used and used + size > cap:\n            buckets.append(used)\n            used = 0\n        used += size\n    if used:\n        buckets.append(used)\n    return buckets","bugs":[[5,"        if used and used + size >= cap:"],[8,"        used = size"]],"lines":[2,3,4,5,6,7,8,9,10,11],"entry":"solve","tests":[[[[2,3,1,6,2],5],[5,1,6,2]],[[[8],4],[8]],[[[],3],[]],[[[1,2,3],4],[3,3]]]},{"number":20,"id":"balance-pipeline-stages","title":"Balance Pipeline Stages","difficulty":"Hard","track":"ML infrastructure","topic":"Distributed training","prompt":"Split positive layer costs into k nonempty consecutive stages. Return the smallest possible maximum stage cost. There are at least k layers and k is positive.","hint":"Binary search the maximum cost. Greedy packing tells you how many stages a proposed budget needs.","code":"def solve(costs, k):\n    lo, hi = max(costs), sum(costs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        stages, used = 1, 0\n        for cost in costs:\n            if used + cost > mid:\n                stages += 1\n                used = 0\n            used += cost\n        if stages <= k:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo","bugs":[[7,"            if used + cost >= mid:"],[11,"        if stages < k:"]],"lines":[2,3,4,5,6,7,8,9,10,11,12,14,15],"entry":"solve","tests":[[[[7,2,5,10,8],2],18],[[[2,2,2],3],2],[[[1,2],1],3],[[[1,1,1,1],2],2]]},{"number":21,"id":"kv-cache-blocks","title":"KV Cache Blocks","difficulty":"Easy","track":"ML infrastructure","topic":"Inference and GPU serving","prompt":"Each request stores its tokens in private blocks of size block. Return the total blocks needed. Partial blocks cannot be shared. Lengths are nonnegative and block is positive.","hint":"Round up each request independently using integer division.","code":"def solve(lengths, block):\n    total = 0\n    for length in lengths:\n        total += (length + block - 1) // block\n    return total","bugs":[[4,"        total += (length + block) // block"],[4,"        total = (length + block - 1) // block"]],"lines":[2,3,4,5],"entry":"solve","tests":[[[[1,7,8,9],8],5],[[[0,0],4],0],[[[],4],0],[[[1,1],2],2]]},{"number":22,"id":"gpu-placement","title":"GPU Placement","difficulty":"Medium","track":"ML infrastructure","topic":"Inference and GPU serving","prompt":"Allocate jobs in order. Each job goes to the GPU with the least free memory that still fits it, breaking ties by lowest index. Deduct its memory permanently. Return GPU indices or -1 for rejected jobs.","hint":"Compare pairs of free memory and index. Reject without changing memory if no pair qualifies.","code":"def solve(free, jobs):\n    choices = []\n    for size in jobs:\n        fits = [(v, i) for i, v in enumerate(free) if v >= size]\n        gpu = min(fits)[1] if fits else -1\n        if gpu >= 0:\n            free[gpu] -= size\n        choices.append(gpu)\n    return choices","bugs":[[5,"        gpu = max(fits)[1] if fits else -1"],[4,"        fits = [(v, i) for i, v in enumerate(free) if v > size]"]],"lines":[2,3,4,5,6,7,8,9],"entry":"solve","tests":[[[[8,4,4],[4,3,9,1]],[1,2,-1,2]],[[[],[1]],[-1]],[[[5],[3,3,2]],[0,-1,0]],[[[1],[]],[]]]},{"number":23,"id":"dynamic-batching","title":"Dynamic Batching","difficulty":"Medium","track":"ML infrastructure","topic":"Inference and GPU serving","prompt":"Sorted arrival times feed one inference queue. Dispatch when the oldest request has waited delay seconds or the batch reaches size k. Include arrivals exactly at the deadline. Dispatch is instantaneous. Return [dispatch time, batch size] pairs. k is positive.","hint":"Start a deadline at the first unbatched arrival. Only full batches can leave early.","code":"def solve(times, k, delay):\n    batches = []\n    i = 0\n    while i < len(times):\n        deadline = times[i] + delay\n        j = i + 1\n        while j < len(times) and j - i < k and times[j] <= deadline:\n            j += 1\n        send = times[j - 1] if j - i == k else deadline\n        batches.append([send, j - i])\n        i = j\n    return batches","bugs":[[7,"        while j < len(times) and j - i < k and times[j] < deadline:"],[9,"        send = times[j - 1] if j - i != k else deadline"]],"lines":[2,3,4,5,6,7,8,9,10,11,12],"entry":"solve","tests":[[[[0,1,4,7,8],2,3],[[1,2],[7,2],[11,1]]],[[[0,0,0],2,0],[[0,2],[0,1]]],[[[],1,4],[]],[[[2,4],1,3],[[2,1],[4,1]]]]},{"number":24,"id":"continuous-decoding","title":"Continuous Decoding","difficulty":"Hard","track":"ML infrastructure","topic":"Inference and GPU serving","prompt":"All requests are queued at time zero with positive output lengths. Fill up to k slots in queue order. Each active request produces one token per tick. Immediately refill freed slots for the next tick. Return completion times in request order. k is positive.","hint":"A min-heap tracks when each occupied slot next becomes free. Jump directly to completion events.","code":"def solve(lengths, k):\n    import heapq\n    busy = []\n    finish = []\n    for length in lengths:\n        start = heapq.heappop(busy) if len(busy) == k else 0\n        end = start + length\n        heapq.heappush(busy, end)\n        finish.append(end)\n    return finish","bugs":[[7,"        end = length"],[8,"        heapq.heappush(busy, length)"]],"lines":[3,4,5,6,7,8,9,10],"entry":"solve","tests":[[[[4,1,2,3,1],2],[4,1,3,6,5]],[[[2,3,1],1],[2,5,6]],[[[],2],[]],[[[1,1],4],[1,1]]]}]
+</script>
+<script>
+const mix=a=>{let b=[...a];for(let i=b.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+const fmt=v=>JSON.stringify(v).replace(/\b(true|false)\b/g,x=>x==='true'?'True':'False')
+const time=t=>[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')
+const storeName='dorai.infrarush.v1'
+function read(name){
+ try{return JSON.parse(localStorage.getItem(name))}catch{return null}
+}
+function write(name,value){
+ try{localStorage.setItem(name,JSON.stringify(value))}
+ catch{$('storage').textContent='Browser storage unavailable. Progress is temporary.'}
+}
+const progress=read(storeName)||{xp:0,streak:0,won:{},times:{},started:{}}
+let mode=progress.mode??0,pos=progress.pos??0,states={},s,busy=false,runner=null,limit,ready=false
+function key(m=mode,i=pos){return m+':'+puzzles[i].id}
+function save(){write(storeName,progress)}
+function saveDraft(){
+ if(!s)return
+ progress.mode=mode;progress.pos=pos
+ if(s.elapsed||s.values.length)progress.started[key()]=true
+ if(s.done)progress.times[key()]=s.elapsed
+ write(storeName+':'+key(),{...s,msg:''})
+ save()
+}
+function loadDraft(){
+ const d=read(storeName+':'+key())
+ if(!d?.lines||!d.gaps?.length)return make()
+ if(d.done)d.msg=progress.won[key()]?'<span class="pass">Completed · '+time(d.elapsed)+'</span>':'Reference match · No Python tests run.'
+ return d
+}
+function make(){
+ const p=puzzles[pos],lines=p.code.split('\n')
+ let gaps
+ if(mode===0){
+  const count=Math.min(p.lines.length,Math.max(1,Math.ceil(p.lines.length/3)))
+  const selected=mix(p.lines).slice(0,count)
+  gaps=selected.sort((a,b)=>a-b).map(l=>[l,lines[l-1].trim()])
+ }else{
+  const [l,bug]=mix(p.bugs)[0]
+  gaps=[[l,lines[l-1].trim(),bug]]
+  lines[l-1]=bug
+ }
+ return {lines,gaps,values:[],elapsed:0,msg:'',hint:0}
+}
+window.addEventListener('pagehide',saveDraft)
+
+
+function stats(){
+ $('stats').innerHTML='<span class="orange" title="Consecutive wins">'+icon('fire')+progress.streak+'</span><span class="gold">'+icon('bolt')+progress.xp+' XP</span><button class="icon" onclick="overview()" aria-label="How to play">'+icon('help')+'</button>'
+}
+function overview(){
+ $('guide').innerHTML='<div class="row"><h2>Distributed systems &amp; ML infrastructure</h2><button class="icon" onclick="$(\'guide\').close()" aria-label="Close">'+icon('close')+'</button></div><p>'+help[mode]+'</p><p>Earn 100 XP for your first clear of each card in each mode. A hint costs 10 XP. Revealing the answer gives no XP. Replays are for practice. Checking a box manually changes your checklist without awarding XP. Each mode has its own checklist.</p>'+modes.map((name,i)=>{
+ let count=puzzles.filter((p,j)=>progress.won[key(i,j)]).length
+ return '<button style="width:100%;justify-content:space-between" onclick="$(\'guide\').close();switchMode('+i+')">'+name+'<span class="mint">'+(count+' / '+puzzles.length)+'</span></button><div class="meter"><div style="width:'+count/puzzles.length*100+'%"></div></div>'
+ }).join('')+'<p><small>Python runs in your browser using Pyodide. The first load requires internet. Progress is saved locally when available.</small></p>'
+ $('guide').showModal()
+}
+$('home').onclick=overview
+function switchMode(i){
+ if(busy)return
+ saveDraft();mode=i
+ render()
+}
+function go(i){
+ if(busy)return
+ saveDraft();closeRail();pos=(i+puzzles.length)%puzzles.length
+ render()
+}
+function fresh(){
+ if(busy)return
+ let next=make()
+ for(let j=0;j<12&&JSON.stringify(next.gaps)===JSON.stringify(s.gaps);j++)next=make()
+ next.hint=s.done?0:s.hint;next.elapsed=s.elapsed
+ states[key()]=next;render()
+}
+function clock(){
+ return time(s.elapsed)
+}
+function tick(){
+ if(!busy&&!document.body.classList.contains('listing')&&!document.hidden&&!$('guide').open&&!s.done)s.elapsed++
+ if(s.elapsed%5===0&&!busy&&!s.done)saveDraft()
+ if($('clock'))$('clock').innerHTML=clock()
+}
+setInterval(tick,1000)
+function paint(t){
+ return t.split(/(\b(?:def|for|while|in|not|if|return|else|elif|and|or|import|from|False|True|solve|range|len|enumerate|max|min|next|math|inf|\d+)\b)/g).map((v,i)=>i%2?'<span class="'+(/^(solve|enumerate|max|min|len|range|next|math)$/.test(v)?'fn':/^(True|False|inf|\d+)$/.test(v)?'lit':'kw')+'">'+v+'</span>':esc(v)).join('')
+}
+function field(i,width){
+ let v=s.values[i]||''
+ return '<input aria-label="Blank '+(i+1)+'" id="gap'+i+'" autocomplete="off" spellcheck="false" autocapitalize="off" value="'+esc(v)+'" placeholder="'+(i+1)+'" style="width:'+Math.max(mode===0?32:8,mode===0?0:width+2,v.length+2)+'ch" oninput="edit('+i+',this)" '+(s.done?'disabled':'')+'>'
+}
+function edit(i,el){
+ s.values[i]=el.value
+ el.style.width=Math.max(mode===0?32:8,el.value.length+2)+'ch'
+ s.msg='';$('result').innerHTML='';saveDraft()
+}
+function pick(i){
+ if(busy||s.done)return
+ const scroll=document.querySelector('.code').scrollTop
+ s.line=i;s.values=[s.lines[i].trim()];s.msg='';render(false)
+ document.querySelector('.code').scrollTop=scroll
+ $('gap0').focus()
+}
+function code(){
+ return s.lines.map((line,i)=>{
+  let mark='<span class="num">'+(i+1)+'</span>',html=paint(line)
+  if(mode===1){
+   if(i===s.line)html=line.match(/^ */)[0]+field(0,line.trim().length)
+   else if(line.trim()&&!s.done)return '<button class="line pick" onclick="pick('+i+')">'+mark+html+'</button>'
+  }else{
+   let parts=[]
+   s.gaps.forEach(([l,a],j)=>{if(l===i+1)parts.push([line.indexOf(a),a,j])})
+   if(parts.length){
+    html='';let last=0
+    for(let [idx,a,j] of parts.sort((a,b)=>a[0]-b[0])){
+     html+=paint(line.slice(last,idx))+field(j,a.length)
+     last=idx+a.length
+    }
+    html+=paint(line.slice(last))
+   }
+  }
+  return '<div class="line">'+mark+html+'</div>'
+ }).join('')
+}
+function hint(){
+ s.hint=Math.min(2,s.hint+1);render(false)
+}
+function description(p){
+ function example([args,out]){
+  return '<div class="example"><div><span class="dim">Input &nbsp;</span>'+esc(args.map(fmt).join(', '))+'</div><div><span class="dim">Output </span><span class="mint">'+esc(fmt(out))+'</span></div></div>'
+ }
+ return '<div class="problem"><h3>'+icon("book")+' Problem</h3><p>'+esc(p.prompt)+'</p>'+example(p.tests[0])+'<details><summary>More examples</summary>'+p.tests.slice(1,3).map(example).join("")+'</details></div>'
+}
+function layout(){
+ const p=puzzles[pos],count=s.gaps.length
+ const label=mode===0?'Restore '+count+' missing line'+(count>1?'s':''):'Select the faulty line'
+ const refresh=mode===0?'New blanks':'New bug'
+ const hints=s.hint?'<div class="tip">'+esc(p.hint)+(s.hint===2?'\n\n'+esc(s.gaps.map(x=>'Line '+x[0]+' → '+x[1]).join('\n')):'')+'</div>':''
+ const foot='<div class="foot"><div class="row"><button class="secondary" onclick="hint()" '+(s.done||s.hint===2?'disabled':'')+'>'+icon('hint')+(s.hint?'Reveal':'Hint')+'</button><button class="icon" title="'+refresh+'" aria-label="'+refresh+'" onclick="fresh()">'+icon('reset')+'</button><small class="hide">'+p.tests.length+' cases</small></div><button class="primary" id="submit" onclick="submitCode()">'+(s.done?'Next card '+icon('right'):icon('play')+' Run tests <small class="hide" style="color:#194d42">Ctrl ↵</small>')+'</button></div>'
+ return description(p)+'<section class="editor"><div class="tools"><div class="row">'+icon('code')+'<strong>Python</strong><span class="dim"> / '+label+'</span></div><div class="row time">'+icon('clock')+'<span id="clock">'+clock()+'</span></div></div><div class="code">'+code()+'</div>'+hints+'<div id="result" aria-live="polite">'+s.msg+'</div>'+foot+'</section>'
+}
+
+</script>
+<script>
+function render(animate=true){
+ stats()
+ s=states[key()]??=loadDraft()
+ $('modes').innerHTML=modes.map((name,i)=>'<button aria-pressed="'+(i===mode)+'" class="'+(i===mode?'active':'')+'" onclick="switchMode('+i+')">'+icon(symbols[i])+name+'</button>').join('')
+ const {number:num,title,topic,difficulty:diff}=puzzles[pos]
+ const tag=puzzles[pos].track+' · '+String(num).padStart(3,'0')+' / '+puzzles.length
+ const main=layout()
+ let card=$('card')
+ card.innerHTML='<div class="hero"><div class="label">'+tag+'</div><h1>'+title+'</h1><div class="row"><span class="tag '+diff.toLowerCase()+'">'+diff+'</span><span class="tag">'+topic+'</span></div></div>'+main
+ if(animate&&card.getBoundingClientRect().top<0)window.scrollTo(0,0)
+ if(animate){card.classList.remove('slide');void card.offsetWidth;card.classList.add('slide')}
+ $('pager').innerHTML='<button onclick="move(-1)">'+icon('left')+'Previous</button><button class="dim" onclick="shuffleDeck()">Shuffle</button><button onclick="move(1)">Next'+icon('right')+'</button>'
+ saveDraft()
+ drawList(animate)
+ $('status').textContent=(mode===0?'Write complete lines · Indentation provided · Tab between lines  ·  Ctrl + Enter to run  ·  Swipe to change cards':help[mode])
+}
+function build(){
+ return s.lines.map((line,i)=>{
+  if(mode===1)return i===s.line?line.match(/^ */)[0]+s.values[0].trim():line
+  let inserts=[]
+  s.gaps.forEach(([l,a],j)=>{if(l===i+1)inserts.push([line.indexOf(a),a.length,s.values[j]])})
+  for(let [idx,len,value] of inserts.sort((a,b)=>b[0]-a[0]))line=line.slice(0,idx)+(mode===0?value.trim():value)+line.slice(idx+len)
+  return line
+ }).join('\n')
+}
+function report(html){s.msg=html;$('result').innerHTML=html}
+function finish(ok,html){
+ if(!ok){
+  progress.streak=0;save();stats()
+  report(html);return
+ }
+ const xp=progress.won[key()]?0:s.hint===2?0:s.hint?90:100
+ if(!s.done){
+  progress.xp+=xp
+  progress.streak++
+  progress.won[key()]=true
+  delete manual[key()]
+ }
+ s.done=true;saveDraft()
+ s.msg='<strong class="pass">'+icon('check')+' All '+puzzles[pos].tests.length+' passed'+(xp?' · +'+xp+' XP':'')+'</strong>'+html
+ render(false)
+}
+function advance(){
+ for(let step=1;step<=puzzles.length;step++){
+  const i=(pos+step)%puzzles.length
+  if(inTrack(puzzles[i])&&!checked(i)&&!states[key(mode,i)]?.done){go(i);return}
+ }
+ move(1)
+}
+function workerMain(){
+ const base='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'
+ let py
+ async function boot(){
+  try{
+   importScripts(base+'pyodide.js')
+   py=await loadPyodide({indexURL:base})
+   postMessage({ready:true})
+  }catch(e){postMessage({offline:true})}
+ }
+ onmessage=async e=>{
+  try{
+   py.globals.set('payload',JSON.stringify(e.data))
+   const output=await py.runPythonAsync(`
+import contextlib
+import copy
+import io
+import json
+import math
+
+
+def matches(actual, expected):
+    if isinstance(expected, list):
+        return (isinstance(actual, (list, tuple)) and len(actual) == len(expected)
+                and all(matches(a, b) for a, b in zip(actual, expected)))
+    if type(expected) in (int, float):
+        return type(actual) in (int, float) and math.isclose(actual, expected, abs_tol=1e-9)
+    return type(actual) is type(expected) and actual == expected
+
+
+def evaluate(code, tests):
+    program = compile(code, '<submission>', 'exec')
+    rows = []
+    for args, expected in tests:
+        scope = {}
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(program, scope)
+            actual = scope['solve'](*copy.deepcopy(args))
+        rows.append([matches(actual, expected), repr(actual)[:250]])
+    return rows
+
+
+def check(payload):
+    data = json.loads(payload)
+    return json.dumps(evaluate(data['code'], data['tests']))
+
+check(payload)
+`)
+   postMessage({rows:JSON.parse(output)})
+  }catch(e){postMessage({error:String(e).slice(-320)})}
+ }
+ boot()
+}
+function lock(flag){
+ busy=flag
+ for(const id of ['track','modes','pager','card','stats','rail','home','openList'])$(id).inert=flag
+ if(!flag)clearTimeout(limit)
+}
+function cancel(){
+ if(runner)runner.terminate()
+ runner=null;ready=false;lock(false)
+}
+function offline(){
+ cancel()
+ report('<span class="fail">Python could not load. Connect to the internet and retry, or use the reference check below.</span><br><button class="secondary" onclick="reference()">Compare with reference</button>')
+}
+function reference(){
+ const expected=puzzles[pos].code
+ if(build()!==expected){
+  report('Code differs from the reference. Run Python online to check alternative answers.')
+  return
+ }
+ const note='<span class="mint">Reference match · No Python tests run or XP awarded.</span>'
+ s.done=true
+ s.msg=note
+ render(false)
+}
+function receive(data){
+ if(data.offline){offline();return}
+ if(data.ready){ready=true;execute();return}
+ lock(false)
+ if(data.error){report('<span class="fail">'+esc(data.error)+'</span>');return}
+ const rows=data.rows,passed=rows.filter(x=>x[0]).length
+ const summary=rows.map(([ok,actual],i)=>{
+  let [args,expected]=puzzles[pos].tests[i]
+  return '<div class="'+(ok?'pass':'fail')+'">'+(ok?'✓ ':'× ')+esc(puzzles[pos].entry+'('+args.map(fmt).join(', ')+')')+(ok?'':esc(' → '+actual+' · expected '+fmt(expected)))+'</div>'
+ }).join('')
+ finish(passed===rows.length,(passed===rows.length?'':'<strong class="fail">'+passed+' / '+rows.length+' passed · Try again</strong>')+'<details '+(passed===rows.length?'':'open')+'><summary>Test results</summary>'+summary+'</details>')
+}
+function execute(){
+ clearTimeout(limit)
+ report('Running '+puzzles[pos].tests.length+' cases…')
+ limit=setTimeout(()=>{cancel();finish(false,'<span class="fail">Time limit reached. Check that every loop makes progress.</span>')},3500)
+ const p=puzzles[pos]
+ runner.postMessage({code:build(),tests:p.tests})
+}
+function submitCode(){
+ if(busy)return
+ if(s.done){advance();return}
+ if(mode===1&&s.line==null){report('Select a line to fix first.');return}
+ let idx=s.gaps.findIndex((_,i)=>!s.values[i]?.trim())
+ if(idx!==-1){report('Fill each gap before running.');$('gap'+idx)?.focus();return}
+ lock(true)
+ if(ready){execute();return}
+ report('Loading Python for the first run…')
+ try{
+  const url=URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'}))
+  runner=new Worker(url);URL.revokeObjectURL(url)
+  runner.onmessage=e=>receive(e.data)
+  runner.onerror=offline
+  limit=setTimeout(offline,60000)
+ }catch(e){offline()}
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeRail()
+ if(document.body.classList.contains('listing')||$('guide').open||busy||e.target.closest('#rail'))return
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();submitCode()}
+ if(!e.target.matches('input,select')&&['ArrowRight','ArrowLeft'].includes(e.key))move((e.key==='ArrowRight'?1:-1))
+})
+let touch
+$('card').addEventListener('touchstart',e=>{
+ touch=e.target.closest('button,input,.code')?null:e.touches[0]
+},{passive:true})
+$('card').addEventListener('touchend',e=>{
+ if(!touch)return
+ let end=e.changedTouches[0],d=end.clientX-touch.clientX
+ if(Math.abs(d)>65&&Math.abs(d)>2*Math.abs(end.clientY-touch.clientY))move((d<0?1:-1))
+ touch=null
+},{passive:true})
+const track=$('track')
+track.value=progress.track||''
+const inTrack=p=>!track.value||p.track===track.value
+function move(delta){
+ let i=pos
+ do{i=(i+delta+puzzles.length)%puzzles.length}while(!inTrack(puzzles[i]))
+ go(i)
+}
+track.onchange=()=>{
+ progress.track=track.value
+ go(inTrack(puzzles[pos])?pos:puzzles.findIndex(inTrack))
+ locate()
+}
+const topics=[...new Set(puzzles.map(p=>p.topic))]
+const manual=progress.manual??={}
+const checked=i=>manual[key(mode,i)]??!!progress.won[key(mode,i)]
+const folded=new Set()
+let previous=null
+function drawList(follow=false){
+ const current=puzzles[pos], q=$('search').value.toLowerCase().trim(), filter=$('filter').value, difficulty=$('difficulty').value
+ const active=puzzles.filter(inTrack),total=active.filter(p=>checked(p.number-1)).length
+ $('total').textContent=total+' / '+active.length
+ $('fill').style.width=(100*total/active.length)+'%'
+ if(previous!==key()){folded.delete(current.topic);previous=key()}
+ const groups=new Map(topics.map(t=>[t,[]]))
+ for(const p of active){
+  const i=p.number-1,k=key(mode,i),done=checked(i)
+  if(q&&!(p.number+' '+p.title+' '+p.topic).toLowerCase().includes(q))continue
+  if(difficulty&&difficulty!==p.difficulty)continue
+  if(filter==='done'&&!done||filter==='todo'&&done||filter==='started'&&(done||!progress.started[k]))continue
+  const elapsed=states[k]?.elapsed??progress.times[k]
+  groups.get(p.topic).push('<div class="task '+(i===pos?'current':'')+'" id="item-'+i+'">'+
+    '<input type="checkbox" aria-label="Mark '+esc(p.title)+' complete" data-toggle="'+i+'" '+(done?'checked':'')+'>'+
+    '<button data-go="'+i+'" '+(pos===i?'aria-current="true"':'')+'><span><b>'+String(p.number).padStart(3,'0')+'</b>'+esc(p.title)+'</span>'+
+    (elapsed?'<small>'+time(elapsed)+'</small>':'')+'<i class="'+p.difficulty+'" title="'+p.difficulty+'">'+p.difficulty[0]+'</i></button></div>')
+ }
+ let html=''
+ for(const [topic,rows] of groups){
+  if(!rows.length)continue
+  const members=puzzles.filter(p=>p.topic===topic)
+  const open=!folded.has(topic)||q
+  html+='<button class="group" data-topic="'+topics.indexOf(topic)+'" aria-expanded="'+!!open+'"><span>'+esc(topic)+'</span><small>'+members.filter(p=>checked(p.number-1)).length+'/'+members.length+'</small>'+icon(open?'left':'right')+'</button>'
+  if(open)html+=rows.join('')
+ }
+ const list=$('list')
+ list.innerHTML=html||'<p class="center dim">No matching problems.<br><button onclick="locate()">Clear filters</button></p>'
+ const row=$('item-'+pos)
+ if(follow&&row){
+  const a=row.getBoundingClientRect(),b=list.getBoundingClientRect()
+  if(a.top<b.top+42||a.bottom>b.bottom)list.scrollTop+=a.top-b.top-b.height/3
+ }
+}
+function locate(){
+ for(const name of ['search','filter','difficulty'])$(name).value=''
+ folded.delete(puzzles[pos].topic)
+ drawList(true)
+}
+function openRail(){
+ document.body.classList.add('listing')
+ drawList(true)
+ $('closeList').focus()
+}
+function closeRail(){document.body.classList.remove('listing')}
+$('list').addEventListener('click',e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ if(btn.dataset.go!=null)go(+btn.dataset.go)
+ if(btn.dataset.topic!=null){
+  const topic=topics[btn.dataset.topic]
+  if(folded.has(topic))folded.delete(topic)
+  else folded.add(topic)
+  drawList()
+ }
+})
+$('list').addEventListener('change',e=>{
+ const i=+e.target.dataset.toggle
+ manual[key(mode,i)]=e.target.checked
+ save();drawList()
+})
+for(const name of ['search','filter','difficulty'])$(name).oninput=()=>{drawList();$('list').scrollTop=0}
+function shuffleDeck(){
+ const options=puzzles.filter(p=>inTrack(p)&&p.number!==pos+1&&!checked(p.number-1))
+ go(mix(options.length?options:puzzles.filter(inTrack))[0].number-1)
+}
+
+render()
+</script>
+</html>
